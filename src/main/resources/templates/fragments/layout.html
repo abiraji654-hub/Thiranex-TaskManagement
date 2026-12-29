@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | TaskFlow'">TaskFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+<!-- Mobile top navigation bar -->
+<header th:fragment="mobileBar" class="mobile-topbar">
+    <a th:href="@{/dashboard}" class="brand-mark">
+        <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 11 12 14 22 4"></polyline>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+        </span>
+        <span>TaskFlow</span>
+    </a>
+    <button type="button" id="mobile-menu-btn" class="icon-btn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+    </button>
+</header>
+
+<!-- Sidebar navigation -->
+<div th:fragment="sidebar(activePage, currentUser)">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+    <aside id="app-sidebar" class="sidebar">
+        <a th:href="@{/dashboard}" class="sidebar-brand">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 11 12 14 22 4"></polyline>
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+            </span>
+            <span class="sidebar-brand-text">
+                <strong>TaskFlow</strong>
+                <span>Thiranex Task Manager</span>
+            </span>
+        </a>
+
+        <div class="sidebar-section-label">Workspace</div>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <a th:href="@{/dashboard}"
+               class="nav-link"
+               th:classappend="${activePage == 'dashboard' and (selectedStatus == null or selectedStatus == 'ALL') and (selectedPriority == null or selectedPriority == 'ALL')} ? ' active' : ''">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+
+            <a th:href="@{/tasks/new}"
+               class="nav-link"
+               th:classappend="${activePage == 'new-task'} ? ' active' : ''">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+                <span>Create Task</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-section-label">Quick Filters</div>
+        <nav class="sidebar-nav" aria-label="Quick filters">
+            <a th:href="@{/dashboard(status='PENDING')}"
+               class="nav-link"
+               th:classappend="${selectedStatus == 'PENDING'} ? ' active' : ''">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>Pending</span>
+            </a>
+
+            <a th:href="@{/dashboard(status='IN_PROGRESS')}"
+               class="nav-link"
+               th:classappend="${selectedStatus == 'IN_PROGRESS'} ? ' active' : ''">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"></path>
+                    <path d="M12 18v4"></path>
+                    <path d="m4.93 4.93 2.83 2.83"></path>
+                    <path d="m16.24 16.24 2.83 2.83"></path>
+                    <path d="M2 12h4"></path>
+                    <path d="M18 12h4"></path>
+                </svg>
+                <span>In Progress</span>
+            </a>
+
+            <a th:href="@{/dashboard(status='COMPLETED')}"
+               class="nav-link"
+               th:classappend="${selectedStatus == 'COMPLETED'} ? ' active' : ''">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <span>Completed</span>
+            </a>
+
+            <a th:href="@{/dashboard(priority='HIGH')}"
+               class="nav-link"
+               th:classappend="${selectedPriority == 'HIGH'} ? ' active' : ''">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                    <line x1="4" y1="22" x2="4" y2="15"></line>
+                </svg>
+                <span>High Priority</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-card" th:if="${currentUser != null}">
+                <div class="avatar" th:text="${currentUser.initials}">U</div>
+                <div class="user-meta">
+                    <div class="user-name" th:text="${currentUser.fullName}">User Name</div>
+                    <div class="user-email" th:text="${currentUser.email}">user@example.com</div>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn logout-btn btn-sm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Log out</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+</div>
+
+<!-- Reusable Delete Confirmation Modal -->
+<div th:fragment="deleteModal" id="delete-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h3 id="delete-modal-title">Delete Task</h3>
+            <button type="button" class="icon-btn" data-close-modal aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to permanently delete <strong id="delete-task-title">this task</strong>? This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+            <form id="delete-task-form" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="btn btn-danger">Delete Task</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Shared JS -->
+<script th:fragment="scripts" th:src="@{/js/app.js}"></script>
+
+</body>
+</html>

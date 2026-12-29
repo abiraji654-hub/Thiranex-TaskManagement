@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${task.title})}"></head>
+<body>
+
+<header th:replace="~{fragments/layout :: mobileBar}"></header>
+
+<div class="app-layout">
+    <div th:replace="~{fragments/layout :: sidebar('dashboard', ${currentUser})}"></div>
+
+    <main class="main-content">
+        <div class="page-container">
+            <a th:href="@{/dashboard}" class="back-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to Dashboard</span>
+            </a>
+
+            <!-- Flash Message -->
+            <div th:if="${successMessage}" class="alert alert-success" role="status" data-auto-dismiss="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                <span th:text="${successMessage}">Updated!</span>
+                <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+            </div>
+
+            <article class="card detail-card">
+                <div class="detail-header">
+                    <div>
+                        <h1 class="detail-title"
+                            th:classappend="${task.completed} ? ' completed' : ''"
+                            th:text="${task.title}">Task Title</h1>
+                        <div class="detail-badges">
+                            <span class="badge"
+                                  th:classappend="' badge-status-' + ${task.status.name()}"
+                                  th:text="${task.status.displayName}">Pending</span>
+                            <span class="badge"
+                                  th:classappend="' badge-priority-' + ${task.priority.name()}"
+                                  th:text="'Priority: ' + ${task.priority.displayName}">Priority: Medium</span>
+                            <span th:if="${task.overdue}" class="badge badge-date overdue">Overdue</span>
+                            <span th:if="${task.dueToday}" class="badge badge-date today">Due Today</span>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/tasks/{id}/toggle-complete(id=${task.id}, returnTo='view')}" method="post">
+                        <button type="submit"
+                                class="btn"
+                                th:classappend="${task.completed} ? ' btn-secondary' : ' btn-success'">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span th:text="${task.completed} ? 'Mark as Pending' : 'Mark Complete'">Mark Complete</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Description</h3>
+                    <p class="detail-description"
+                       th:if="${task.description != null and !task.description.isBlank()}"
+                       th:text="${task.description}">Full description here.</p>
+                    <p class="detail-description"
+                       style="color: var(--text-light); font-style: italic;"
+                       th:if="${task.description == null or task.description.isBlank()}">
+                        No description provided for this task.
+                    </p>
+                </div>
+
+                <div class="detail-meta-grid">
+                    <div class="meta-item">
+                        <label>Due Date</label>
+                        <span th:text="${task.dueDate != null} ? ${#temporals.format(task.dueDate, 'MMMM d, yyyy')} : 'No due date'">
+                            No due date
+                        </span>
+                    </div>
+                    <div class="meta-item">
+                        <label>Created On</label>
+                        <span th:text="${#temporals.format(task.createdAt, 'MMM d, yyyy, hh:mm a')}">Created timestamp</span>
+                    </div>
+                    <div class="meta-item">
+                        <label th:text="${task.completedAt != null} ? 'Completed On' : 'Last Updated'">Last Updated</label>
+                        <span th:text="${task.completedAt != null} ? ${#temporals.format(task.completedAt, 'MMM d, yyyy, hh:mm a')} : ${#temporals.format(task.updatedAt, 'MMM d, yyyy, hh:mm a')}">
+                            Timestamp
+                        </span>
+                    </div>
+                </div>
+
+                <div class="detail-actions">
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            th:attr="data-delete-url=@{/tasks/{id}/delete(id=${task.id})}, data-task-title=${task.title}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                            <path d="M10 11v6"></path>
+                            <path d="M14 11v6"></path>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                        </svg>
+                        <span>Delete Task</span>
+                    </button>
+
+                    <div class="detail-actions-group">
+                        <a th:href="@{/dashboard}" class="btn btn-secondary">All Tasks</a>
+                        <a th:href="@{/tasks/{id}/edit(id=${task.id})}" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            <span>Edit Task</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: deleteModal}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

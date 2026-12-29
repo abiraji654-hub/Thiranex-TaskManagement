@@ -1,0 +1,23 @@
+# Compiled output
+target/
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Logs and local DB files
+*.log
+data/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Environment overrides
+application-local.properties
